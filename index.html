@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Twin KIPP IKN</title>
+</head>
+<body>
+  <div id="cesiumContainer"></div>
+
+  <!-- ===== Header ===== -->
+  <header id="top">
+    <div class="brand">
+      <div class="logo">DT</div>
+      <div class="title">Digital Twin KIPP IKN</div>
+    </div>
+    <div class="live"><span class="dot" id="liveDot"></span><b id="liveTxt">LIVE</b><span id="clock">--.--.--</span><span class="tz">WITA</span></div>
+    <div class="spacer"></div>
+    <button id="btnHome" class="pill accent">🎯 Ke Area KIPP</button>
+    <div class="menuwrap">
+      <button id="btnJump" class="pill">📍 Lompat ke ▾</button>
+      <div id="jumpMenu" class="menu hidden"></div>
+    </div>
+    <button id="btnTour" class="pill">▶ Tur</button>
+    <button id="btnRec" class="pill">🎬 Video</button>
+    <button id="btnAlert" class="pill ok">⚠ <b id="alertN">0</b> peringatan</button>
+    <button id="btnShot" class="pill icon" title="Simpan screenshot">📷</button>
+  </header>
+
+  <!-- ===== Panel kiri ===== -->
+  <aside id="left" class="panel">
+    <button class="collapse" id="colL" title="Sembunyikan/tampilkan">‹</button>
+    <nav class="tabs" id="tabs">
+      <button data-tab="layer" class="on">Layer</button>
+      <button data-tab="bangunan">Bangunan</button>
+      <button data-tab="analisis">Analisis</button>
+      <button data-tab="data">Data</button>
+    </nav>
+
+    <div class="pane" id="pane-layer">
+      <div class="sec">PETA DASAR</div>
+      <div class="seg" id="baseSeg">
+        <button data-b="sat" class="on">Satelit</button>
+        <button data-b="osm">OSM</button>
+        <button data-b="dark">Gelap</button>
+      </div>
+      <div class="sec">DATA HASIL PENGOLAHAN</div>
+      <div id="grpProc"></div>
+      <div class="sec">DATA DINAMIS (API)</div>
+      <div id="grpDyn"></div>
+    </div>
+
+    <div class="pane hidden" id="pane-bangunan">
+      <input id="bSearch" type="search" placeholder="Cari nama bangunan…" />
+      <div class="row2">
+        <select id="bJenis"></select>
+      </div>
+      <label class="lbl">Tinggi minimum: <b id="bMinV">0</b> m</label>
+      <input id="bMin" type="range" min="0" max="60" value="0" />
+      <div class="seg" id="colorSeg">
+        <button data-c="jenis" class="on">Warna: jenis</button>
+        <button data-c="tinggi">Warna: tinggi</button>
+      </div>
+      <div class="muted" id="bCount"></div>
+      <div id="bList" class="list"></div>
+    </div>
+
+    <div class="pane hidden" id="pane-analisis">
+      <div class="sec">STATISTIK BANGUNAN (sesuai filter)</div>
+      <div id="stats" class="cards"></div>
+      <div class="sec">SEBARAN JENIS</div>
+      <div id="jenisBars"></div>
+      <div class="sec">ALAT UKUR</div>
+      <div class="seg">
+        <button id="toolDist">📏 Jarak 3D</button>
+        <button id="toolElev">⛰ Elevasi titik</button>
+        <button id="toolReset">Reset</button>
+      </div>
+      <div id="measureOut" class="note">Pilih alat lalu klik di peta.</div>
+      <div class="sec">SIMULASI BAYANGAN</div>
+      <label class="toggle"><span class="sw"><input type="checkbox" id="shadowOn"><i></i></span><span class="tl">Aktifkan simulasi matahari</span></label>
+      <label class="lbl">Jam: <b id="shadowHv">10:00</b> WITA</label>
+      <input id="shadowH" type="range" min="6" max="18" step="0.25" value="10" />
+    </div>
+
+    <div class="pane hidden" id="pane-data">
+      <div class="sec">PERINGATAN</div>
+      <div id="alertList" class="note">Memuat…</div>
+      <div class="sec">STATUS API</div>
+      <div id="apiCards"></div>
+      <button id="btnRefresh" class="pill wide">⟳ Perbarui sekarang</button>
+      <div class="muted" id="nextRefresh"></div>
+    </div>
+  </aside>
+
+  <!-- ===== Panel kanan ===== -->
+  <aside id="right" class="panel">
+    <button class="collapse" id="colR" title="Sembunyikan/tampilkan">›</button>
+    <div class="sec">DETAIL OBJEK</div>
+    <div id="detail" class="note">Klik sebuah bangunan di peta untuk melihat atributnya.</div>
+  </aside>
+
+  <button id="btnHelp" title="Bantuan">?</button>
+
+  <!-- ===== Timeline ===== -->
+  <section id="timeline">
+    <div class="tl-head">
+      <button id="tlPlay" class="round">▶</button>
+      <b>Timeline 72 jam</b><span class="muted">(24 jam lalu → 48 jam ke depan)</span>
+      <span id="tlTime" class="tl-time">—</span>
+      <button id="tlNow" class="pill small">Sekarang</button>
+    </div>
+    <canvas id="chart"></canvas>
+    <input id="tlSlider" type="range" min="0" max="72" value="24" step="1" />
+  </section>
+
+  <div id="toast" class="hidden"></div>
+  <div id="help" class="modal hidden">
+    <div class="modal-box">
+      <h3>Panduan singkat</h3>
+      <ul>
+        <li><b>Geser</b>: klik kiri + drag. <b>Zoom</b>: scroll. <b>Orbit/miring</b>: klik kanan + drag atau Ctrl + drag.</li>
+        <li><b>Klik bangunan</b> untuk melihat atribut di panel kanan.</li>
+        <li><b>Timeline</b>: geser slider atau klik grafik untuk melihat cuaca dan kualitas udara pada jam tertentu.</li>
+        <li><b>Analisis</b>: ukur jarak, cek elevasi, dan simulasikan bayangan matahari.</li>
+        <li><b>Tur</b>: kamera berkeliling ke gedung-gedung utama.</li>
+      </ul>
+      <button id="helpClose" class="pill">Tutup</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
