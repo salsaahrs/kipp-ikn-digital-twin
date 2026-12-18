@@ -3,6 +3,7 @@ import 'cesium/Build/Cesium/Widgets/widgets.css';
 import './style.css';
 
 const ENV = import.meta.env;
+const BASE = import.meta.env.BASE_URL; // '/' saat lokal, '/kipp-ikn-digital-twin/' di GitHub Pages
 Cesium.Ion.defaultAccessToken = ENV.VITE_CESIUM_TOKEN;
 const num = (k) => (ENV[k] ? Number(ENV[k]) : null);
 
@@ -23,9 +24,9 @@ const LANDMARKS = [
 // kalau masih miring, coba ubah ±10, atau tambah 180 kalau modelnya terbalik.
 // also = footprint lain yang ikut disembunyikan karena sudah diwakili model.
 const MODELS = [
-  { name: 'Kantor Otorita Nusantara', uri: '/models/kantor-otorita.glb', lon: 116.7098022, lat: -0.9745257, heading: 0 },
-  { name: 'Swissôtel Nusantara', also: ['Gedung 57'], uri: '/models/swissotel.glb', lon: 116.7098125, lat: -0.9698292, heading: 46 },
-  { name: 'Pasar Segar Nusantara', uri: '/models/pasar-segar.glb', lon: 116.6976089, lat: -0.9703556, heading: 18.5 },
+  { name: 'Kantor Otorita Nusantara', uri: BASE + 'models/kantor-otorita.glb', lon: 116.7098022, lat: -0.9745257, heading: 0 },
+  { name: 'Swissôtel Nusantara', also: ['Gedung 57'], uri: BASE + 'models/swissotel.glb', lon: 116.7098125, lat: -0.9698292, heading: 46 },
+  { name: 'Pasar Segar Nusantara', uri: BASE + 'models/pasar-segar.glb', lon: 116.6976089, lat: -0.9703556, heading: 18.5 },
 ];
 const TZ = 'Asia/Makassar';
 // DIAGNOSTIK: buka http://localhost:5173/?no=kontur,traffic,models,buildings untuk melewati bagian tertentu
@@ -179,7 +180,7 @@ async function main() {
             try {
               if (num('VITE_KONTUR_ID')) ds = await Cesium.GeoJsonDataSource.load(await Cesium.IonResource.fromAssetId(num('VITE_KONTUR_ID')), opt);
             } catch { /* coba lokal */ }
-            if (!ds) { try { ds = await Cesium.GeoJsonDataSource.load('/kontur.geojson', opt); } catch { /* tidak ada */ } }
+            if (!ds) { try { ds = await Cesium.GeoJsonDataSource.load(BASE + 'kontur.geojson', opt); } catch { /* tidak ada */ } }
             if (ds) viewer.dataSources.add(ds); else toast('Data kontur tidak bisa dimuat.');
             loading = false;
           }
@@ -219,7 +220,7 @@ async function main() {
   const paint = (b, c) => b.entities.forEach((e) => (e.polygon.material = (c || baseColor(b)).withAlpha(0.92)));
 
   if (!NO.includes('buildings')) try {
-    const gj = await fetch('/buildings.geojson').then((r) => { if (!r.ok) throw new Error('buildings.geojson: HTTP ' + r.status); return r.json(); });
+    const gj = await fetch(BASE + 'buildings.geojson').then((r) => { if (!r.ok) throw new Error('buildings.geojson: HTTP ' + r.status); return r.json(); });
     gj.features.forEach((f, i) => {
       const p = f.properties || {};
       f.properties = { ...p, __i: i };
