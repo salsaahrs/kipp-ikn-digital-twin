@@ -34,6 +34,8 @@ jobs:
           VITE_NDSM_ID: ${{ secrets.VITE_NDSM_ID }}
           VITE_KONTUR_ID: ${{ secrets.VITE_KONTUR_ID }}
           VITE_TOMTOM_KEY: ${{ secrets.VITE_TOMTOM_KEY }}
+      - name: Pindahkan folder Cesium ke tempat yang benar
+        run: mv dist/kipp-ikn-digital-twin/cesium dist/cesium && rmdir dist/kipp-ikn-digital-twin
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
