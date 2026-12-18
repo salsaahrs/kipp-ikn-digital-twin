@@ -1,0 +1,49 @@
+name: Deploy ke GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_CESIUM_TOKEN: ${{ secrets.VITE_CESIUM_TOKEN }}
+          VITE_ORTHO_ID: ${{ secrets.VITE_ORTHO_ID }}
+          VITE_DTM_ID: ${{ secrets.VITE_DTM_ID }}
+          VITE_HILLSHADE_ID: ${{ secrets.VITE_HILLSHADE_ID }}
+          VITE_SLOPE_ID: ${{ secrets.VITE_SLOPE_ID }}
+          VITE_NDSM_ID: ${{ secrets.VITE_NDSM_ID }}
+          VITE_KONTUR_ID: ${{ secrets.VITE_KONTUR_ID }}
+          VITE_TOMTOM_KEY: ${{ secrets.VITE_TOMTOM_KEY }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
